@@ -1,0 +1,243 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}CRM System{% endblock %}</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
+    <style>
+        body {
+            background-color: #f4f6fa;
+            font-family: Arial, sans-serif;
+            margin: 0;
+        }
+
+        .sidebar {
+            width: 250px;
+            min-height: 100vh;
+            background: #172338;
+            color: white;
+            position: fixed;
+            top: 0;
+            left: 0;
+            padding: 25px 15px;
+        }
+
+        .brand {
+            font-size: 23px;
+            font-weight: bold;
+            padding: 10px 15px 35px;
+        }
+
+        .brand i {
+            color: #4e8cff;
+            margin-right: 10px;
+        }
+
+        .sidebar-label {
+            color: #8492a8;
+            font-size: 11px;
+            text-transform: uppercase;
+            padding: 15px;
+            letter-spacing: 1px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: #b9c4d5;
+            text-decoration: none;
+            padding: 13px 15px;
+            border-radius: 8px;
+            margin-bottom: 5px;
+            transition: 0.2s;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #2d4262;
+            color: white;
+        }
+
+        .sidebar a i {
+            margin-right: 12px;
+        }
+
+        .main-content {
+            margin-left: 250px;
+            padding: 35px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+        }
+
+        .stat-card {
+            background: white;
+            border: none;
+            border-radius: 12px;
+            padding: 22px;
+            height: 100%;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+
+        .stat-number {
+            font-size: 29px;
+            font-weight: bold;
+            color: #172338;
+            margin-top: 15px;
+        }
+
+        .stat-label {
+            color: #8492a8;
+            font-size: 14px;
+        }
+
+        .content-card {
+            background: white;
+            border: none;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+        }
+
+        .table th {
+            color: #8492a8;
+            font-size: 12px;
+            text-transform: uppercase;
+            border-bottom: 1px solid #eee;
+        }
+
+        .table td {
+            vertical-align: middle;
+            padding: 15px 10px;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 70px;
+                padding: 20px 8px;
+            }
+
+            .brand {
+                font-size: 0;
+                padding: 10px;
+            }
+
+            .brand i {
+                font-size: 23px;
+            }
+
+            .sidebar a {
+                text-align: center;
+                font-size: 0;
+            }
+
+            .sidebar a i {
+                font-size: 20px;
+                margin: 0;
+            }
+
+            .sidebar-label {
+                display: none;
+            }
+
+            .main-content {
+                margin-left: 70px;
+                padding: 20px 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="sidebar">
+
+    <div class="brand">
+        <i class="bi bi-buildings"></i> ClientFlow
+    </div>
+
+    <div class="sidebar-label">Main menu</div>
+
+    <a href="{% url 'dashboard' %}" class="active">
+        <i class="bi bi-grid"></i> Dashboard
+    </a>
+
+    <a href="{% url 'client_list' %}">
+        <i class="bi bi-people"></i> Clients
+    </a>
+
+    <a href="{% url 'interaction_list' %}">
+        <i class="bi bi-clock-history"></i> Interactions
+    </a>
+
+    <a href="{% url 'task_list' %}">
+        <i class="bi bi-calendar-check"></i> Tasks & Reminders
+    </a>
+
+    <div class="sidebar-label">Management</div>
+
+    <a href="{% url 'reports' %}">
+        <i class="bi bi-bar-chart"></i> Reports
+    </a>
+
+    <a href="/admin/">
+        <i class="bi bi-gear"></i> Administration
+    </a>
+
+
+    <div class="mt-auto p-3">
+
+    <div class="text-white small mb-2">
+        Signed in as: <strong>{{ request.user.username }}</strong>
+    </div>
+
+    <form method="POST" action="{% url 'logout' %}">
+        {% csrf_token %}
+
+        <button type="submit"
+                class="btn btn-outline-light w-100">
+            <i class="bi bi-box-arrow-right"></i>
+            Logout
+        </button>
+    </form>
+
+    </div>
+</div>
+
+<div class="main-content">
+
+    {% block content %}
+    {% endblock %}
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+</body>
+</html>

@@ -1,0 +1,51 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Delete Client | ClientFlow CRM{% endblock %}
+
+{% block content %}
+
+<div class="topbar">
+    <div>
+        <h2 class="fw-bold">Delete Client</h2>
+        <p class="text-secondary">Confirm client removal.</p>
+    </div>
+</div>
+
+<div class="content-card text-center mx-auto"
+     style="max-width: 550px;">
+
+    <i class="bi bi-exclamation-triangle text-danger"
+       style="font-size: 55px;"></i>
+
+    <h4 class="fw-bold mt-3">Are you sure?</h4>
+
+    <p class="text-secondary">
+        You are about to delete
+        <strong>{{ client.name }}</strong>.
+    </p>
+
+    <p class="text-danger small">
+        This also deletes their associated interactions and tasks.
+        This action cannot be undone.
+    </p>
+
+    <form method="POST" class="d-flex justify-content-center gap-2 mt-4">
+
+        {% csrf_token %}
+
+        <a href="{% url 'client_list' %}"
+           class="btn btn-outline-secondary">
+            Cancel
+        </a>
+
+        <button type="submit" class="btn btn-danger">
+            <i class="bi bi-trash me-2"></i>
+            Delete Client
+        </button>
+
+    </form>
+
+</div>
+
+{% endblock %}

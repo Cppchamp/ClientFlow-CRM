@@ -1,0 +1,109 @@
+
+{% extends 'base.html' %}
+
+{% block title %}{{ page_title }} | ClientFlow CRM{% endblock %}
+
+{% block content %}
+
+<div class="topbar">
+    <div>
+        <h2 class="fw-bold mb-1">{{ page_title }}</h2>
+        <p class="text-secondary mb-0">
+            Enter and manage customer information.
+        </p>
+    </div>
+
+    <a href="{% url 'client_list' %}"
+       class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-2"></i> Back to Clients
+    </a>
+</div>
+
+<div class="content-card" style="max-width: 900px;">
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        {% if form.errors %}
+            <div class="alert alert-danger">
+                Please correct the errors below.
+                {{ form.errors }}
+            </div>
+        {% endif %}
+
+        <h5 class="fw-bold mb-3">Basic Information</h5>
+
+        <div class="row g-3">
+
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">Client Name *</label>
+                {{ form.name }}
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">Client Type *</label>
+                {{ form.client_type }}
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">Email Address</label>
+                {{ form.email }}
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">Phone Number</label>
+                {{ form.phone }}
+            </div>
+
+            <div class="col-12">
+                <label class="form-label fw-semibold">Address</label>
+                {{ form.address }}
+            </div>
+
+        </div>
+
+        <hr class="my-4">
+
+        <h5 class="fw-bold mb-3">Client Management</h5>
+
+        <div class="row g-3">
+
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">Client Status</label>
+                {{ form.status }}
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">Assigned Employee</label>
+                {{ form.assigned_to }}
+            </div>
+
+            <div class="col-12">
+                <label class="form-label fw-semibold">Additional Notes</label>
+                {{ form.notes }}
+            </div>
+
+        </div>
+
+        <hr class="my-4">
+
+        <div class="d-flex justify-content-end gap-2">
+
+            <a href="{% url 'client_list' %}"
+               class="btn btn-light">
+                Cancel
+            </a>
+
+            <button type="submit" class="btn btn-primary px-4">
+                <i class="bi bi-check-lg me-2"></i>
+                Save Client
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

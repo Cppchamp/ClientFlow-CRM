@@ -1,0 +1,137 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Tasks & Reminders | ClientFlow CRM{% endblock %}
+
+{% block content %}
+
+<div class="topbar">
+    <div>
+        <h2>Tasks & Reminders</h2>
+        <p class="text-muted mb-0">
+            Manage deadlines and follow-up activities
+        </p>
+    </div>
+
+    <a href="{% url 'task_create' %}" class="btn btn-primary">
+        <i class="bi bi-plus-lg"></i> New Task
+    </a>
+</div>
+
+<!-- Statistics -->
+<div class="row g-3 mb-4">
+
+    <div class="col-md-4">
+        <div class="content-card">
+            <p class="text-muted mb-1">Pending Tasks</p>
+            <h3>{{ pending_count }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="content-card">
+            <p class="text-muted mb-1">Overdue Tasks</p>
+            <h3 class="text-danger">{{ overdue_count }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="content-card">
+            <p class="text-muted mb-1">Completed Tasks</p>
+            <h3 class="text-success">{{ completed_count }}</h3>
+        </div>
+    </div>
+
+</div>
+
+<!-- Task List -->
+<div class="content-card">
+
+    <h5 class="mb-4">All Tasks</h5>
+
+    {% for task in tasks %}
+
+        <div class="border-bottom py-3">
+
+            <div class="d-flex justify-content-between
+                        align-items-start flex-wrap gap-3">
+
+                <div>
+                    <h6 class="mb-1">{{ task.title }}</h6>
+
+                    <p class="text-muted small mb-1">
+                        Client: {{ task.client.name }}
+                    </p>
+
+                    {% if task.description %}
+                        <p class="small mb-1">
+                            {{ task.description }}
+                        </p>
+                    {% endif %}
+
+                    <small class="text-muted">
+                        Deadline:
+                        {{ task.due_date|date:"d M Y, H:i" }}
+                    </small>
+
+                    {% if task.status == 'pending' and task.due_date < now %}
+                        <span class="badge bg-danger ms-2">
+                            Overdue
+                        </span>
+                    {% endif %}
+                </div>
+
+                <div class="d-flex gap-2 flex-wrap">
+
+                    {% if task.status == 'pending' %}
+
+                        <form method="POST"
+                              action="{% url 'task_complete' task.pk %}">
+                            {% csrf_token %}
+                            <button type="submit"
+                                    class="btn btn-sm btn-success">
+                                <i class="bi bi-check-lg"></i>
+                                Complete
+                            </button>
+                        </form>
+
+                        <form method="POST"
+                              action="{% url 'task_postpone' task.pk %}">
+                            {% csrf_token %}
+                            <button type="submit"
+                                    class="btn btn-sm btn-outline-warning">
+                                <i class="bi bi-clock"></i>
+                                Postpone 1 day
+                            </button>
+                        </form>
+
+                    {% else %}
+
+                        <span class="badge bg-success">
+                            Completed
+                        </span>
+
+                    {% endif %}
+
+                    <a href="{% url 'client_detail' task.client.pk %}"
+                       class="btn btn-sm btn-outline-primary">
+                        View Client
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    {% empty %}
+
+        <p class="text-muted text-center py-4">
+            No tasks have been created yet.
+        </p>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

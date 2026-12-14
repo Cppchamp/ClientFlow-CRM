@@ -1,0 +1,191 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <!-- Page heading -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold">Interactions</h2>
+            <p class="text-muted mb-0">
+                View and manage all client interactions.
+            </p>
+        </div>
+
+        <a href="{% url 'interaction_create' %}"
+           class="btn btn-primary">
+            <i class="bi bi-plus-circle me-1"></i>
+            Add Interaction
+        </a>
+    </div>
+
+    <!-- Search and filter -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+
+            <form method="GET" class="row g-3">
+
+                <div class="col-md-6">
+                    <label class="form-label">Search</label>
+                    <input
+                        type="text"
+                        name="search"
+                        class="form-control"
+                        placeholder="Search client, description or results..."
+                        value="{{ search }}"
+                    >
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Interaction Type</label>
+                    <select name="type" class="form-select">
+                        <option value="">All Types</option>
+
+                        <option value="call"
+                            {% if selected_type == 'call' %}selected{% endif %}>
+                            Call
+                        </option>
+
+                        <option value="meeting"
+                            {% if selected_type == 'meeting' %}selected{% endif %}>
+                            Meeting
+                        </option>
+
+                        <option value="email"
+                            {% if selected_type == 'email' %}selected{% endif %}>
+                            Email
+                        </option>
+
+                        <option value="order"
+                            {% if selected_type == 'order' %}selected{% endif %}>
+                            Order
+                        </option>
+
+                        <option value="other"
+                            {% if selected_type == 'other' %}selected{% endif %}>
+                            Other
+                        </option>
+                    </select>
+                </div>
+
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-dark w-100">
+                        <i class="bi bi-search me-1"></i>
+                        Filter
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+    <!-- Interactions table -->
+    <div class="card shadow-sm border-0">
+
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0">Interaction History</h5>
+        </div>
+
+        <div class="card-body p-0">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle mb-0">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>Date</th>
+                            <th>Client</th>
+                            <th>Type</th>
+                            <th>Description</th>
+                            <th>Results</th>
+                            <th>Recorded By</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for interaction in interactions %}
+
+                        <tr>
+                            <td>
+                                {{ interaction.date|date:"d.m.Y H:i" }}
+                            </td>
+
+                            <td>
+                                <a href="{% url 'client_detail' interaction.client.pk %}"
+                                   class="text-decoration-none fw-semibold">
+                                    {{ interaction.client.name }}
+                                </a>
+                            </td>
+
+                            <td>
+                                <span class="badge bg-primary">
+                                    {{ interaction.get_interaction_type_display }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {{ interaction.description|default:"-"|truncatechars:60 }}
+                            </td>
+
+                            <td>
+                                {{ interaction.results|default:"-"|truncatechars:50 }}
+                            </td>
+
+                            <td>
+                                {% if interaction.created_by %}
+                                    {{ interaction.created_by.username }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="d-flex gap-2">
+
+                                    <a href="{% url 'interaction_edit' interaction.pk %}"
+                                       class="btn btn-sm btn-outline-primary"
+                                       title="Edit interaction">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+
+                                    <a href="{% url 'interaction_delete' interaction.pk %}"
+                                       class="btn btn-sm btn-outline-danger"
+                                       title="Delete interaction">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+
+                                </div>
+                            </td>
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="7" class="text-center py-5">
+                                <i class="bi bi-chat-square-text fs-1 text-muted"></i>
+                                <p class="text-muted mt-2 mb-0">
+                                    No interactions found.
+                                </p>
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

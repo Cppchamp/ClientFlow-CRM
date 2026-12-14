@@ -1,0 +1,607 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Dashboard | ClientFlow CRM{% endblock %}
+
+{% block content %}
+
+<style>
+    .dashboard-welcome {
+        background: linear-gradient(120deg, #172338, #294a78);
+        color: white;
+        border-radius: 18px;
+        padding: 30px;
+        margin-bottom: 28px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .dashboard-welcome::after {
+        content: "";
+        position: absolute;
+        width: 220px;
+        height: 220px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.06);
+        right: -55px;
+        top: -85px;
+    }
+
+    .welcome-label {
+        color: #b8c9e2;
+        font-size: 13px;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+    }
+
+    .dashboard-welcome h2 {
+        font-weight: 700;
+        margin: 10px 0;
+    }
+
+    .welcome-date {
+        color: #c4d2e6;
+        font-size: 14px;
+    }
+
+    .quick-action {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 15px;
+        border-radius: 9px;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+        transition: 0.2s;
+        margin: 5px 5px 0 0;
+    }
+
+    .quick-action-light {
+        background: white;
+        color: #172338;
+    }
+
+    .quick-action-light:hover {
+        background: #e8eef8;
+        color: #172338;
+        transform: translateY(-2px);
+    }
+
+    .quick-action-outline {
+        border: 1px solid rgba(255,255,255,0.4);
+        color: white;
+    }
+
+    .quick-action-outline:hover {
+        background: rgba(255,255,255,0.12);
+        color: white;
+    }
+
+    .dashboard-stat {
+        background: white;
+        border: 1px solid #edf0f5;
+        border-radius: 15px;
+        padding: 22px;
+        height: 100%;
+        transition: 0.2s;
+        box-shadow: 0 3px 12px rgba(30,50,80,0.03);
+    }
+
+    .dashboard-stat:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 22px rgba(30,50,80,0.08);
+    }
+
+    .dashboard-stat-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 13px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 21px;
+    }
+
+    .dashboard-stat-number {
+        font-size: 30px;
+        font-weight: 750;
+        color: #172338;
+        margin-top: 17px;
+        line-height: 1.2;
+    }
+
+    .dashboard-stat-label {
+        color: #8492a8;
+        font-size: 13px;
+        margin-top: 5px;
+    }
+
+    .dashboard-panel {
+        background: white;
+        border: 1px solid #edf0f5;
+        border-radius: 15px;
+        padding: 23px;
+        height: 100%;
+        box-shadow: 0 3px 12px rgba(30,50,80,0.03);
+    }
+
+    .panel-title {
+        font-size: 16px;
+        font-weight: 700;
+        color: #172338;
+    }
+
+    .panel-subtitle {
+        font-size: 12px;
+        color: #8492a8;
+    }
+
+    .activity-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 13px;
+        padding: 15px 0;
+        border-bottom: 1px solid #edf0f5;
+    }
+
+    .activity-item:last-child {
+        border-bottom: none;
+    }
+
+    .activity-icon {
+        width: 38px;
+        height: 38px;
+        min-width: 38px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 11px;
+        background: #edf3ff;
+        color: #3974d8;
+        font-size: 16px;
+    }
+
+    .activity-title {
+        color: #25344d;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .activity-meta {
+        color: #8492a8;
+        font-size: 12px;
+        margin-top: 4px;
+    }
+
+    .task-date {
+        background: #f0f4fb;
+        border-radius: 9px;
+        padding: 9px 11px;
+        text-align: center;
+        min-width: 62px;
+    }
+
+    .task-date strong {
+        display: block;
+        color: #253b5d;
+        font-size: 16px;
+    }
+
+    .task-date span {
+        font-size: 10px;
+        color: #8492a8;
+        text-transform: uppercase;
+    }
+
+    .section-link {
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+        color: #3974d8;
+    }
+
+    .section-link:hover {
+        color: #214f9e;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 35px 10px;
+        color: #8492a8;
+    }
+
+    .empty-state i {
+        font-size: 35px;
+        display: block;
+        margin-bottom: 10px;
+    }
+
+    @media (max-width: 768px) {
+        .dashboard-welcome {
+            padding: 22px;
+        }
+
+        .dashboard-stat {
+            padding: 17px;
+        }
+    }
+</style>
+
+
+<!-- WELCOME BANNER -->
+
+<div class="dashboard-welcome">
+
+    <div class="row align-items-center">
+
+        <div class="col-lg-8">
+
+            <div class="welcome-label">
+                ClientFlow CRM / Overview
+            </div>
+
+            <h2>
+                Welcome back, {{ request.user.username }}!
+            </h2>
+
+            <p class="mb-3" style="color: #d3deed;">
+                Here's what's happening with your clients today.
+            </p>
+
+            <div class="welcome-date">
+                <i class="bi bi-calendar3 me-2"></i>
+                {% now "l, d F Y" %}
+            </div>
+
+        </div>
+
+        <div class="col-lg-4 mt-4 mt-lg-0">
+
+            <div class="d-flex flex-wrap justify-content-lg-end">
+
+                <a href="{% url 'client_create' %}"
+                   class="quick-action quick-action-light">
+                    <i class="bi bi-person-plus"></i>
+                    Add Client
+                </a>
+
+                <a href="{% url 'interaction_create' %}"
+                   class="quick-action quick-action-outline">
+                    <i class="bi bi-chat-dots"></i>
+                    Add Interaction
+                </a>
+
+                <a href="{% url 'task_create' %}"
+                   class="quick-action quick-action-outline">
+                    <i class="bi bi-plus-circle"></i>
+                    Create Task
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- STATISTICS CARDS -->
+
+<div class="row g-3 mb-4">
+
+    <div class="col-xl-3 col-md-6">
+
+        <div class="dashboard-stat">
+
+            <div class="dashboard-stat-icon bg-primary bg-opacity-10 text-primary">
+                <i class="bi bi-people"></i>
+            </div>
+
+            <div class="dashboard-stat-number">
+                {{ total_clients }}
+            </div>
+
+            <div class="dashboard-stat-label">
+                Total Clients
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="col-xl-3 col-md-6">
+
+        <div class="dashboard-stat">
+
+            <div class="dashboard-stat-icon bg-success bg-opacity-10 text-success">
+                <i class="bi bi-person-check"></i>
+            </div>
+
+            <div class="dashboard-stat-number">
+                {{ current_clients }}
+            </div>
+
+            <div class="dashboard-stat-label">
+                Current Clients
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="col-xl-3 col-md-6">
+
+        <div class="dashboard-stat">
+
+            <div class="dashboard-stat-icon bg-warning bg-opacity-10 text-warning">
+                <i class="bi bi-person-plus"></i>
+            </div>
+
+            <div class="dashboard-stat-number">
+                {{ potential_clients }}
+            </div>
+
+            <div class="dashboard-stat-label">
+                Potential Clients
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="col-xl-3 col-md-6">
+
+        <div class="dashboard-stat">
+
+            <div class="dashboard-stat-icon bg-danger bg-opacity-10 text-danger">
+                <i class="bi bi-exclamation-circle"></i>
+            </div>
+
+            <div class="dashboard-stat-number">
+                {{ overdue_tasks }}
+            </div>
+
+            <div class="dashboard-stat-label">
+                Overdue Tasks
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- CLIENT OVERVIEW AND TASKS -->
+
+<div class="row g-4 mb-4">
+
+    <!-- CLIENT OVERVIEW -->
+
+    <div class="col-lg-5">
+
+        <div class="dashboard-panel">
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+
+                <div>
+                    <div class="panel-title">Client Overview</div>
+                    <div class="panel-subtitle">
+                        Breakdown of your client base
+                    </div>
+                </div>
+
+                <a href="{% url 'client_list' %}" class="section-link">
+                    View all <i class="bi bi-arrow-right"></i>
+                </a>
+
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="text-secondary small">
+                    <i class="bi bi-circle-fill text-warning me-2"></i>
+                    Potential Clients
+                </span>
+
+                <strong>{{ potential_clients }}</strong>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="text-secondary small">
+                    <i class="bi bi-circle-fill text-success me-2"></i>
+                    Current Clients
+                </span>
+
+                <strong>{{ current_clients }}</strong>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="text-secondary small">
+                    <i class="bi bi-circle-fill text-secondary me-2"></i>
+                    Former Clients
+                </span>
+
+                <strong>{{ former_clients }}</strong>
+            </div>
+
+            <hr>
+
+            <div class="d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">Total Client Records</span>
+                <span class="fw-bold fs-5">{{ total_clients }}</span>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- UPCOMING TASKS -->
+
+    <div class="col-lg-7">
+
+        <div class="dashboard-panel">
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+
+                <div>
+                    <div class="panel-title">Upcoming Reminders</div>
+                    <div class="panel-subtitle">
+                        Your next scheduled activities
+                    </div>
+                </div>
+
+                <a href="{% url 'task_list' %}" class="section-link">
+                    View all <i class="bi bi-arrow-right"></i>
+                </a>
+
+            </div>
+
+
+            {% for task in upcoming_tasks %}
+
+                <div class="activity-item">
+
+                    <div class="task-date">
+                        <strong>{{ task.due_date|date:"d" }}</strong>
+                        <span>{{ task.due_date|date:"M" }}</span>
+                    </div>
+
+                    <div class="flex-grow-1">
+
+                        <div class="activity-title">
+                            {{ task.title }}
+                        </div>
+
+                        <div class="activity-meta">
+                            <i class="bi bi-person me-1"></i>
+                            {{ task.client.name }}
+                        </div>
+
+                        <div class="activity-meta">
+                            <i class="bi bi-clock me-1"></i>
+                            {{ task.due_date|date:"H:i" }}
+                        </div>
+
+                    </div>
+
+                    <span class="badge bg-warning bg-opacity-10 text-warning">
+                        Pending
+                    </span>
+
+                </div>
+
+            {% empty %}
+
+                <div class="empty-state">
+                    <i class="bi bi-calendar-check"></i>
+                    <div>No upcoming reminders.</div>
+                    <small>You're all caught up!</small>
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- RECENT INTERACTIONS -->
+
+<div class="row g-4">
+
+    <div class="col-12">
+
+        <div class="dashboard-panel">
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+
+                <div>
+                    <div class="panel-title">Recent Interactions</div>
+                    <div class="panel-subtitle">
+                        Latest activities recorded in your CRM
+                    </div>
+                </div>
+
+                <a href="{% url 'interaction_list' %}" class="section-link">
+                    View all <i class="bi bi-arrow-right"></i>
+                </a>
+
+            </div>
+
+
+            {% for interaction in recent_interactions %}
+
+                <div class="activity-item">
+
+                    <div class="activity-icon">
+
+                        {% if interaction.interaction_type == 'call' %}
+                            <i class="bi bi-telephone"></i>
+                        {% elif interaction.interaction_type == 'meeting' %}
+                            <i class="bi bi-people"></i>
+                        {% elif interaction.interaction_type == 'email' %}
+                            <i class="bi bi-envelope"></i>
+                        {% elif interaction.interaction_type == 'order' %}
+                            <i class="bi bi-bag-check"></i>
+                        {% else %}
+                            <i class="bi bi-chat-dots"></i>
+                        {% endif %}
+
+                    </div>
+
+                    <div class="flex-grow-1">
+
+                        <div class="d-flex justify-content-between flex-wrap">
+
+                            <div class="activity-title">
+                                {{ interaction.client.name }}
+                            </div>
+
+                            <small class="activity-meta">
+                                {{ interaction.date|date:"d.m.Y H:i" }}
+                            </small>
+
+                        </div>
+
+                        <div class="mt-1">
+
+                            <span class="badge bg-primary bg-opacity-10 text-primary">
+                                {{ interaction.get_interaction_type_display }}
+                            </span>
+
+                        </div>
+
+                        <div class="activity-meta">
+                            {{ interaction.description|default:"No description provided."|truncatechars:100 }}
+                        </div>
+
+                    </div>
+
+                </div>
+
+            {% empty %}
+
+                <div class="empty-state">
+                    <i class="bi bi-chat-square-text"></i>
+                    <div>No interactions recorded yet.</div>
+                    <small>New client activities will appear here.</small>
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</div>
+
+
+{% endblock %}

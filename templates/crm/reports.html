@@ -1,0 +1,212 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Reports & Analytics | ClientFlow CRM{% endblock %}
+
+{% block content %}
+
+<div class="topbar">
+    <div>
+        <h2>Reports & Analytics</h2>
+        <p class="text-muted mb-0">
+            Monitor customer activity and relationships
+        </p>
+    </div>
+</div>
+
+<!-- Summary cards -->
+<div class="row g-3 mb-4">
+
+    <div class="col-md-6">
+        <div class="content-card">
+            <p class="text-muted mb-1">Interactions in selected period</p>
+            <h3>{{ interaction_count }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="content-card">
+            <p class="text-muted mb-1">Inactive Clients</p>
+            <h3 class="text-danger">{{ inactive_count }}</h3>
+            <small class="text-muted">
+                No interactions in the last 30 days
+            </small>
+        </div>
+    </div>
+
+</div>
+
+<!-- Interaction Report -->
+<div class="content-card mb-4">
+
+    <h5 class="mb-3">
+        <i class="bi bi-graph-up"></i>
+        Interaction Report
+    </h5>
+
+    <form method="GET" class="row g-3 align-items-end mb-4">
+
+        <div class="col-md-4">
+            <label class="form-label">Start Date</label>
+            <input type="date"
+                   name="start_date"
+                   class="form-control"
+                   value="{{ start_date }}">
+        </div>
+
+        <div class="col-md-4">
+            <label class="form-label">End Date</label>
+            <input type="date"
+                   name="end_date"
+                   class="form-control"
+                   value="{{ end_date }}">
+        </div>
+
+        <div class="col-md-4">
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-filter"></i>
+                Generate Report
+            </button>
+
+            <a href="{% url 'reports' %}"
+               class="btn btn-secondary">
+                Reset
+            </a>
+        </div>
+
+    </form>
+
+    <h6 class="mb-3">Interactions by Type</h6>
+
+    <div class="table-responsive mb-4">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Interaction Type</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in interaction_summary %}
+                    <tr>
+                        <td>{{ item.interaction_type|title }}</td>
+                        <td>{{ item.total }}</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="2" class="text-muted text-center">
+                            No interactions found for this period.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <h6 class="mb-3">Interaction Details</h6>
+
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Client</th>
+                    <th>Type</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for interaction in interactions %}
+                    <tr>
+                        <td>
+                            {{ interaction.date|date:"d M Y, H:i" }}
+                        </td>
+                        <td>
+                            <a href="{% url 'client_detail' interaction.client.pk %}">
+                                {{ interaction.client.name }}
+                            </a>
+                        </td>
+                        <td>
+                            {{ interaction.get_interaction_type_display }}
+                        </td>
+                        <td>{{ interaction.description|truncatechars:70 }}</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="4" class="text-muted text-center">
+                            No interactions found.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<!-- Inactive Clients Report -->
+<div class="content-card">
+
+    <h5 class="mb-3">
+        <i class="bi bi-person-exclamation"></i>
+        Inactive Clients
+    </h5>
+
+    <p class="text-muted small">
+        Clients with no recorded interactions since
+        {{ cutoff|date:"d M Y" }}, including clients
+        who have never had an interaction.
+    </p>
+
+    <div class="table-responsive">
+        <table class="table table-hover">
+
+            <thead>
+                <tr>
+                    <th>Client</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Last Interaction</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for client in inactive_clients %}
+                    <tr>
+                        <td>{{ client.name }}</td>
+                        <td>{{ client.email|default:"—" }}</td>
+                        <td>{{ client.phone|default:"—" }}</td>
+                        <td>
+                            {% if client.last_interaction %}
+                                {{ client.last_interaction|date:"d M Y" }}
+                            {% else %}
+                                <span class="text-muted">
+                                    Never
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{% url 'client_detail' client.pk %}"
+                               class="btn btn-sm btn-outline-primary">
+                                View Profile
+                            </a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center text-muted">
+                            No inactive clients found.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+
+        </table>
+    </div>
+
+</div>
+
+{% endblock %}

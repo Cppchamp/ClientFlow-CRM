@@ -1,0 +1,545 @@
+\documentclass{kursov}
+
+\renewcommand{\worktype}{КУРСОВА РАБОТА}
+\input{fonts.tex}
+
+\geometry{left=3cm, right=2cm, top=2.5cm, bottom=2.5cm}
+
+\usepackage{amsmath}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{setspace}
+\usepackage{indentfirst}
+\usepackage{chngcntr}
+\usepackage{etoolbox}
+\usepackage{caption}
+\usepackage{titlesec}
+\usepackage{splitlisting}
+\usepackage{graphicx}
+
+\renewcommand{\student}{\TODO{име, презиме, фамилия}}
+\renewcommand{\facultyNumber}{\TODO{ф. №}}
+\renewcommand{\specialty}{\TODO{специалност}}
+\renewcommand{\course}{4}
+\renewcommand{\city}{\TODO{град}}
+\renewcommand{\workyear}{2026}
+\renewcommand{\me}{\TODO{научна степен и име на ръководителя}}
+\renewcommand{\tema}{Информационна система за управление на взаимоотношенията с клиентите (CRM) „ClientFlow“}
+\newcommand{\groupnum}{\TODO{група}}
+\newcommand{\variantnum}{\TODO{вариант}}
+
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{0pt}
+\setstretch{1.43}
+\emergencystretch=2em
+\setlist{itemsep=0pt, topsep=0pt, parsep=0pt}
+\setcounter{tocdepth}{3}
+
+\addto\captionsbulgarian{%
+  \renewcommand{\figurename}{Фиг.}%
+  \renewcommand{\tablename}{Табл.}%
+  \renewcommand{\contentsname}{Съдържание}%
+  \renewcommand{\refname}{Литература}%
+}
+
+\counterwithin{figure}{section}
+\counterwithin{table}{section}
+\counterwithin{equation}{section}
+\AtBeginDocument{\SetupFloatingEnvironment{listing}{name=Лист.,within=section}}
+
+\DeclareCaptionFont{capfont}{\fontsize{11}{13.5}\selectfont\setstretch{1}}
+\captionsetup{font=capfont, labelsep=period}
+\captionsetup[figure]{position=bottom, justification=centering}
+\captionsetup[table]{position=top, justification=raggedright, singlelinecheck=false, skip=6pt}
+\captionsetup[longtable]{position=top, justification=raggedright, singlelinecheck=false, skip=6pt}
+\captionsetup[listing]{position=top, justification=raggedright, singlelinecheck=false, skip=6pt}
+
+\setminted{
+  fontsize=\fontsize{10}{12}\selectfont,
+  tabsize=4,
+  breaklines=true,
+  breakanywhere=true,
+  frame=single,
+  framerule=0.4pt,
+  rulecolor=black!40,
+  bgcolor=black!4,
+  baselinestretch=1
+}
+
+\renewcommand{\fig}[3]{%
+  \begin{figure}[H]
+    \centering
+    \IfFileExists{figures/#1}{%
+      \includegraphics[width=\linewidth]{figures/#1}%
+    }{%
+      \fcolorbox{red}{white}{\parbox{0.9\linewidth}{\centering\textcolor{red}{\detokenize{figures/#1}}}}%
+    }
+    \caption{#2}
+    \label{#3}
+  \end{figure}%
+}
+
+\newenvironment{tbl}{\begingroup\small\setstretch{1}\setlength{\tabcolsep}{4pt}}{\endgroup}
+\newcommand{\hdr}[1]{{\bfseries #1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\dicthead}{\hline \hdr{Поле} & \hdr{Тип} & \hdr{Ограничение} & \hdr{Описание} \\ \hline}
+\newcommand{\us}{\_\allowbreak{}}
+\setlength{\LTpre}{6pt}
+\setlength{\LTpost}{10pt}
+
+\titleformat{\section}
+  {\normalfont\fontsize{16}{20}\bfseries\raggedright}{\thesection}{1em}{\MakeUppercase}
+\titleformat{\subsection}
+  {\normalfont\fontsize{14}{18}\bfseries\raggedright}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}
+  {\normalfont\fontsize{12}{15}\bfseries\itshape\raggedright}{\thesubsubsection}{1em}{}
+\titlespacing*{\section}{0pt}{0pt}{14pt}
+\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\titlespacing*{\subsubsection}{0pt}{9pt}{4pt}
+
+\IfFileExists{out/tests_total.tex}{\input{out/tests_total.tex}}{%
+  \newcommand{\testtotal}{\TODO{make generated}}%
+  \newcommand{\testpassed}{\TODO{make generated}}%
+}
+
+\usepackage[hidelinks, unicode]{hyperref}
+\urlstyle{same}
+
+\let\oldsection\section
+\renewcommand{\section}{\clearpage\oldsection}
+\newcommand{\plainchapter}[1]{\section*{#1}\phantomsection\addcontentsline{toc}{section}{#1}}
+\newcommand{\appendixpage}[2]{%
+  \section*{Приложение #1}%
+  \phantomsection\addcontentsline{toc}{section}{Приложение #1. #2}%
+  {\noindent\normalfont\fontsize{14}{18}\bfseries #2\par}\vspace{6pt}%
+}
+
+\renewcommand{\maketitle}{%
+  \thispagestyle{empty}%
+  \begingroup\setstretch{1}%
+  \begin{center}
+    {\fontsize{16}{20}\selectfont ТРАКИЙСКИ УНИВЕРСИТЕТ\par}
+    {\fontsize{14}{18}\selectfont Факултет „Дигитални и зелени технологии“\par}
+    \vspace{0.8em}
+    {\fontsize{12}{15}\selectfont Специалност: \specialty, курс \course, група \groupnum\par}
+  \end{center}
+  \vspace*{0.14\textheight}
+  \begin{center}
+    {\fontsize{22}{26}\selectfont КУРСОВА РАБОТА\par}
+    \vspace{0.4cm}
+    {\fontsize{16}{20}\selectfont по Информационни системи\par}
+    \vspace{1.2cm}
+    {\fontsize{16}{20}\selectfont Тема: \tema\par}
+    \vspace{0.4cm}
+    {\fontsize{14}{18}\selectfont Вариант № \variantnum\par}
+  \end{center}
+  \vfill
+  \fontsize{13}{16}\selectfont
+  \noindent\begin{tabularx}{\linewidth}{@{}X@{}r@{}}
+    Студент: \student & Ръководител: \me \\[1.2ex]
+    Фак. №: \facultyNumber & \\
+  \end{tabularx}
+  \vspace{1.0cm}
+  \begin{center}гр. \city, \workyear\,г.\end{center}
+  \endgroup
+  \newpage
+  \pagestyle{fancy}\fancyhf{}%
+  \fancyfoot[C]{\thepage}%
+  \renewcommand{\headrulewidth}{0pt}%
+}
+
+\begin{document}
+\maketitle
+
+\section*{Задание}
+\TODO{Заменете със заданието от ръководителя, ако има официален текст}
+
+\noindent Тема: Информационна система за управление на взаимоотношенията с клиентите (CRM).
+
+\noindent Цел: да се проектира, реализира и тества уеб базирана информационна система, която подпомага екип от служители при поддържането на регистър на клиенти, на историята на контактите с тях и на планираните последващи действия.
+
+\noindent Задачи:
+\begin{enumerate}
+  \item Да се анализират изискванията към системата и да се изготви модел на случаите на употреба.
+  \item Да се проектират архитектурата, релационният модел на данните и класовете на системата.
+  \item Да се реализират регистър на клиенти, история на взаимодействията, задачи с напомняния, табло и справки.
+  \item Да се реализира разграничаване на достъпа по роли и групи.
+  \item Да се изготви набор от автоматизирани тестове за нормални и гранични случаи и за сигурността.
+  \item Да се опишат инсталирането, стартирането и архивирането на данните.
+\end{enumerate}
+
+\noindent Изисквания към реализацията: език Python и рамка Django, релационна база данни, интерфейс на български език в документацията и на английски език в системата, идентификатори в кода на английски език.
+
+\noindent Очаквани резултати: писмена част, програмен код и база данни в хранилище за версии, презентация за защита.
+
+\section*{Съдържание}
+\tableofcontents
+
+\plainchapter{Увод}
+
+Управлението на взаимоотношенията с клиентите (Customer Relationship Management, CRM) е съвкупност от практики и информационни средства, чрез които организацията събира, съхранява и анализира данни за своите клиенти и за контактите с тях \cite{buttle}. Малките и средните екипи често водят тези данни в разпокъсани електронни таблици, лични бележки и пощенски кутии. В резултат липсва обща история на комуникацията, срокове за последващи действия се пропускат, а ръководителят няма достоверна представа кои клиенти не са били контактувани отдавна.
+
+Целта на курсовата работа е да се проектира и реализира информационна система за управление на взаимоотношенията с клиентите, наречена ClientFlow, която централизира данните за клиентите, записва историята на взаимодействията и следи задачите и напомнянията на екипа.
+
+За постигането на целта са поставени следните задачи: да се анализират изискванията и да се определят ролите на потребителите; да се проектират архитектурата, моделът на данните и класовете; да се реализира системата с рамката Django; да се осигури разграничаване на достъпа по роли; да се тества системата и да се опишат нейното внедряване и архивиране.
+
+Обект на разработката е процесът на поддържане на отношенията с клиентите в малък екип, а предмет е уеб базирана информационна система, която го подпомага. Използвани са езикът Python, рамката Django, релационната база данни SQLite, библиотеките Bootstrap и flatpickr за интерфейса и вградената тестова рамка на Django. Моделите са описани с езика за моделиране UML (Unified Modeling Language) \cite{fowleruml}.
+
+Писмената част е разделена на четири глави. В първа глава са анализирани изискванията към системата. Във втора глава са описани архитектурата, моделът на данните и правата за достъп. В трета глава е представена реализацията, а в четвърта глава са описани тестването, инсталирането и архивирането. В приложения А, Б, В и Г са поместени SQL скриптът на базата данни, ръководството на потребителя, протоколът от тестовете и връзката към хранилището.
+
+\section{Анализ и изисквания}
+
+\subsection{Предметна област}
+
+Основни понятия в предметната област са клиентът, взаимодействието и задачата. Клиентът е лице или организация, с която екипът поддържа делови отношения. В зависимост от етапа на отношенията клиентът е потенциален, текущ или бивш. Взаимодействието е отделен контакт с клиента, например телефонно обаждане, среща, размяна на електронно писмо или поръчка. Всяко взаимодействие има дата, описание, постигнат резултат и договорени следващи стъпки. Задачата е планирано действие към клиента със срок за изпълнение, което се нарича още напомняне.
+
+Данните за клиентите са лични данни по смисъла на Общия регламент относно защитата на данните \cite{gdpr} и на Закона за защита на личните данни \cite{zzld}. Затова системата трябва да ограничава достъпа до тях само до оторизирани потребители и да позволява изтриване на запис.
+
+\subsection{Преглед на съществуващи решения}
+
+На пазара са налични облачни платформи с широки възможности, например Salesforce и HubSpot, както и решения с отворен код, например SuiteCRM и Odoo. Те покриват продажби, маркетинг и обслужване, но изискват продължително конфигуриране, абонамент или самостоятелно администриране на сложна инсталация. За малък екип голяма част от функциите остават неизползвани. В \cite{buttle} CRM системите се разглеждат като съчетание от технологии и процеси, при което стойността идва от качествените данни за клиента, а не от броя на модулите.
+
+Разработваната система е ограничена до най-необходимото ядро: регистър на клиенти, история на контактите, задачи със срокове и справки. Така тя е лесна за инсталиране, разбираема за потребителите и може да се разширява.
+
+\subsection{Цел и обхват на системата}
+
+Целта на системата е всеки служител да вижда на едно място своите клиенти, историята на контактите с тях и предстоящите си задачи, а ръководителят да получава обобщени справки за дейността на екипа.
+
+В обхвата на системата влизат: автентикация на потребителите; регистър на клиентите с търсене и филтри; история на взаимодействията; задачи и напомняния; табло с обобщени показатели; справки; разграничаване на достъпа по роли; административен интерфейс. Извън обхвата са изпращането на известия по електронна поща, интеграция с външни услуги, договори и фактуриране.
+
+\subsection{Потребителски роли}
+
+Ролите на потребителите са показани в Табл.~\ref{tab:roles}. Те се определят от членството в групи и от атрибутите на потребителския профил на Django, а не от отделна таблица в базата данни.
+
+\begin{tbl}
+\begin{longtable}{|L{2.6cm}|L{4.4cm}|L{4.6cm}|L{3.2cm}|}
+\caption{Потребителски роли}\label{tab:roles}\\
+\hline \hdr{Роля} & \hdr{Как се определя} & \hdr{Видими данни} & \hdr{Особености} \\ \hline
+\endfirsthead
+\hline \hdr{Роля} & \hdr{Как се определя} & \hdr{Видими данни} & \hdr{Особености} \\ \hline
+\endhead
+Служител & Потребител с разрешение за добавяне на клиенти, който не е в група Manager или Administrator & Само клиентите, на които е отговорник, и свързаните с тях взаимодействия и задачи & Новите клиенти се закрепват автоматично за него \\ \hline
+Мениджър & Членство в група Manager & Всички клиенти, взаимодействия и задачи & Вижда справките за целия екип \\ \hline
+Администратор & Членство в група Administrator или суперпотребител & Всички клиенти, взаимодействия и задачи & Управлява потребителите и правата \\ \hline
+\end{longtable}
+\end{tbl}
+
+\subsection{Функционални изисквания}
+
+Функционалните изисквания са обобщени в Табл.~\ref{tab:fr}. Изискванията са формулирани така, че всяко от тях може да бъде проверено с тест \cite{sommerville}.
+
+\begin{tbl}
+\begin{longtable}{|L{1.4cm}|L{14cm}|}
+\caption{Функционални изисквания}\label{tab:fr}\\
+\hline \hdr{Код} & \hdr{Изискване} \\ \hline
+\endfirsthead
+\hline \hdr{Код} & \hdr{Изискване} \\ \hline
+\endhead
+FR1 & Потребителят влиза в системата с потребителско име и парола. Неавтентикираните потребители се пренасочват към страницата за вход. \\ \hline
+FR2 & Системата позволява добавяне, редактиране, преглед и изтриване на клиент с тип (физическо лице или фирма), статус (потенциален, текущ, бивш), имейл, телефон, адрес, бележки и отговорник. \\ \hline
+FR3 & Списъкът с клиенти се търси по име, имейл и телефон и се филтрира по статус и тип. \\ \hline
+FR4 & Системата записва взаимодействия с клиент от вид обаждане, среща, имейл, поръчка или друго, с дата, описание, резултат и следващи стъпки. Взаимодействията се редактират, изтриват, търсят и филтрират по вид. \\ \hline
+FR5 & Системата позволява създаване на задачи със срок, отбелязването им като приключени и отлагането им с един ден. \\ \hline
+FR6 & Таблото показва броя на клиентите по статус, броя на просрочените задачи, пет предстоящи задачи и пет последни взаимодействия. \\ \hline
+FR7 & Справката показва броя на взаимодействията по вид за избран период и списък на клиентите без взаимодействие през последните 30 дни. \\ \hline
+FR8 & Служителят вижда само своите клиенти, а мениджърът и администраторът виждат всички. \\ \hline
+FR9 & Администраторът управлява потребителите, групите и всички записи през административния интерфейс. \\ \hline
+\end{longtable}
+\end{tbl}
+
+\subsection{Нефункционални изисквания}
+
+Нефункционалните изисквания са дадени в Табл.~\ref{tab:nfr}.
+
+\begin{tbl}
+\begin{longtable}{|L{1.6cm}|L{3.2cm}|L{10.6cm}|}
+\caption{Нефункционални изисквания}\label{tab:nfr}\\
+\hline \hdr{Код} & \hdr{Област} & \hdr{Изискване} \\ \hline
+\endfirsthead
+\hline \hdr{Код} & \hdr{Област} & \hdr{Изискване} \\ \hline
+\endhead
+NFR1 & Сигурност & Защита от CSRF (Cross-Site Request Forgery), XSS (Cross-Site Scripting) и SQL инжекции; паролите се съхраняват хеширирани и се проверяват с валидатори \cite{djangodocs, owasp}. \\ \hline
+NFR2 & Лични данни & Достъп до клиентските данни само за оторизирани потребители; възможност за изтриване на запис \cite{gdpr, zzld}. \\ \hline
+NFR3 & Използваемост & Единен навигационен модел и адаптивен интерфейс, който работи и на тесни екрани \cite{bootstrap}. \\ \hline
+NFR4 & Преносимост & Системата се стартира на Linux, Windows и macOS без външни услуги; базата данни е един файл. \\ \hline
+NFR5 & Поддръжка & Разделяне на модели, изгледи, форми и шаблони; смислени имена на идентификаторите. \\ \hline
+NFR6 & Тестваемост & Основната функционалност и ограниченията на достъпа са покрити с автоматизирани тестове. \\ \hline
+\end{longtable}
+\end{tbl}
+
+\subsection{Модел на случаите на употреба}
+
+Моделът на случаите на употреба (Use Case) описва какво правят потребителите със системата, без да се разглежда вътрешното устройство на системата \cite{fowleruml}. На Фиг.~\ref{fig:usecase} са показани трите роли и осемте случая на употреба. Мениджърът наследява всички възможности на служителя, а администраторът наследява тези на мениджъра. Случаят „Вход и изход от системата“ е предусловие за всички останали.
+
+\fig{usecase.pdf}{Диаграма на случаите на употреба}{fig:usecase}
+
+Кратко описание на случаите на употреба е дадено в Табл.~\ref{tab:uc}.
+
+\begin{tbl}
+\begin{longtable}{|L{1.2cm}|L{4.6cm}|L{2.4cm}|L{7.2cm}|}
+\caption{Описание на случаите на употреба}\label{tab:uc}\\
+\hline \hdr{№} & \hdr{Случай} & \hdr{Актьор} & \hdr{Резултат} \\ \hline
+\endfirsthead
+\hline \hdr{№} & \hdr{Случай} & \hdr{Актьор} & \hdr{Резултат} \\ \hline
+\endhead
+UC1 & Вход и изход от системата & Всички & Потребителят е автентикиран и е пренасочен към таблото \\ \hline
+UC2 & Преглед на таблото & Служител & Показани са броячи, предстоящи задачи и последни взаимодействия \\ \hline
+UC3 & Управление на клиенти & Служител & Клиентът е добавен, променен или изтрит; списъкът е филтриран \\ \hline
+UC4 & Регистриране на взаимодействие & Служител & Взаимодействието е добавено към историята на клиента \\ \hline
+UC5 & Управление на задачи и напомняния & Служител & Задачата е създадена, приключена или отложена с един ден \\ \hline
+UC6 & Справки и отчети & Служител & Показани са взаимодействията по вид и неактивните клиенти \\ \hline
+UC7 & Преглед на данните на всички служители & Мениджър & Списъците и справките обхващат целия екип \\ \hline
+UC8 & Администриране на потребители и права & Администратор & Потребителите, групите и разрешенията са променени \\ \hline
+\end{longtable}
+\end{tbl}
+
+Сценарият на случая UC4 е следният. Служителят отваря профила на клиента и избира добавяне на взаимодействие. Системата показва формата с предварително избран клиент. Служителят избира вид и дата, въвежда описание и по желание резултат и следващи стъпки. След потвърждение системата проверява данните, записва взаимодействието с автор текущия потребител и показва профила на клиента. Ако данните са невалидни, формата се показва отново със съобщения за грешките.
+
+\subsection{Избор на технологии}
+
+Избраните технологии са показани в Табл.~\ref{tab:tech}. Основният критерий е системата да се изгражда с минимален брой компоненти, които се инсталират лесно и имат добра документация.
+
+\begin{tbl}
+\begin{longtable}{|L{3.4cm}|L{4.0cm}|L{8.0cm}|}
+\caption{Използвани технологии}\label{tab:tech}\\
+\hline \hdr{Технология} & \hdr{Роля} & \hdr{Обосновка} \\ \hline
+\endfirsthead
+\hline \hdr{Технология} & \hdr{Роля} & \hdr{Обосновка} \\ \hline
+\endhead
+Python и Django 6.1 & Сървърна част & Вградени ORM, форми, автентикация, административен интерфейс и защити от CSRF и XSS \cite{djangodocs} \\ \hline
+SQLite & Релационна база данни & Не изисква сървър и е подходяща за малък брой едновременни потребители \cite{sqlite} \\ \hline
+Шаблони на Django & Генериране на HTML & Автоматично екраниране на данните при извеждане \cite{djangodocs} \\ \hline
+Bootstrap 5.3 и Bootstrap Icons & Външен вид & Готови адаптивни компоненти \cite{bootstrap} \\ \hline
+flatpickr & Избор на дата и час & Лека библиотека за полетата с дата в формите \\ \hline
+Тестова рамка на Django & Автоматизирани тестове & Надгражда модула unittest на Python и осигурява тестова база данни и тестов клиент \cite{unittest} \\ \hline
+\end{longtable}
+\end{tbl}
+
+\section{Проектиране}
+
+\subsection{Архитектура на системата}
+
+Системата е реализирана като уеб приложение с трислойна структура по модела MVT (Model, View, Template), който е вариант на шаблона MVC (Model-View-Controller) \cite{fowlerpoeaa}. Моделът описва данните и правилата за тях, изгледът обработва заявката и съдържа бизнес логиката, а шаблонът оформя HTML отговора \cite{djangodocs}. Ролята на контролер изпълнява маршрутизаторът на Django, който свързва адреса на заявката с функция на изгледа.
+
+Пътят на една заявка е показан на Фиг.~\ref{fig:arch}. Браузърът изпраща HTTP заявка, която преминава през междинните слоеве за сигурност, сесии, CSRF защита, автентикация и съобщения. Маршрутизаторът избира изглед, който чрез ORM (Object-Relational Mapping) чете и записва данни в SQLite, валидира въведените данни с форма и предава контекст на шаблона. Административният интерфейс и модулът за автентикация са готови компоненти на Django, които ползват същите модели и същата база данни.
+
+\fig{arch.pdf}{Архитектурна диаграма на системата}{fig:arch}
+
+Моделите на Django следват шаблона Active Record, при който обектът знае как да се запише в базата данни и да се прочете от нея \cite{fowlerpoeaa}. Това опростява кода, тъй като за всяка таблица има един клас, който съчетава данните и операциите върху тях.
+
+\subsection{Модел на данните}
+
+\subsubsection{Таблици и връзки}
+
+Релационният модел съдържа три таблици на приложението: \texttt{crm\_client}, \texttt{crm\_interaction} и \texttt{crm\_task}. Те се свързват с вградената таблица на потребителите \texttt{auth\_user}. Моделът е показан на Фиг.~\ref{fig:er}, а връзките между таблиците са описани в Табл.~\ref{tab:relations}. Съгласно принципите на нормализацията \cite{elmasri} всеки факт се съхранява на едно място: данните за клиента са само в таблицата на клиентите, а взаимодействията и задачите сочат към него чрез външен ключ.
+
+\fig{er.pdf}{ER диаграма на базата данни}{fig:er}
+
+\begin{tbl}
+\begin{longtable}{|L{3.6cm}|L{3.2cm}|L{2.2cm}|L{3.4cm}|L{2.8cm}|}
+\caption{Връзки между таблиците}\label{tab:relations}\\
+\hline \hdr{Връзка} & \hdr{Външен ключ} & \hdr{Кратност} & \hdr{При изтриване на родителя} & \hdr{Може ли да е празен} \\ \hline
+\endfirsthead
+\hline \hdr{Връзка} & \hdr{Външен ключ} & \hdr{Кратност} & \hdr{При изтриване на родителя} & \hdr{Може ли да е празен} \\ \hline
+\endhead
+Потребител, клиент & assigned\_to\_id & 1 към много & Полето се нулира & Да \\ \hline
+Клиент, взаимодействие & client\_id & 1 към много & Записите се изтриват & Не \\ \hline
+Клиент, задача & client\_id & 1 към много & Записите се изтриват & Не \\ \hline
+Потребител, взаимодействие & created\_by\_id & 1 към много & Полето се нулира & Да \\ \hline
+Потребител, задача & created\_by\_id & 1 към много & Полето се нулира & Да \\ \hline
+\end{longtable}
+\end{tbl}
+
+Каскадното изтриване на взаимодействията и задачите при изтриване на клиента гарантира, че в базата няма записи без родител. Изтриването на потребител не води до загуба на данни: клиентите му остават без отговорник, а авторът на записите се нулира.
+
+\subsubsection{Речник на данните}
+
+Речникът на данните е даден в Табл.~\ref{tab:dict-client}, \ref{tab:dict-interaction}, \ref{tab:dict-task} и \ref{tab:dict-user}. Типовете са тези на SQLite, както са генерирани от миграциите, а пълният SQL скрипт е поместен в Приложение А. Стойностите по подразбиране се задават от Django при създаване на обекта, а не от самата база данни. Празните текстови полета се съхраняват като празен низ.
+
+\begin{tbl}
+\begin{longtable}{|L{3.0cm}|L{2.4cm}|L{3.9cm}|L{5.3cm}|}
+\caption{Речник на данните: таблица crm\_client}\label{tab:dict-client}\\
+\dicthead
+\endfirsthead
+\dicthead
+\endhead
+id & integer & Първичен ключ, автоматично нарастване & Идентификатор на клиента \\ \hline
+name & varchar(200) & NOT NULL & Име на лицето или фирмата \\ \hline
+client\_type & varchar(20) & NOT NULL, person или company, по подразбиране person & Тип на клиента \\ \hline
+email & varchar(254) & NOT NULL, може да е празен, валиден имейл & Електронна поща \\ \hline
+phone & varchar(30) & NOT NULL, може да е празен & Телефон \\ \hline
+address & text & NOT NULL, може да е празен & Адрес \\ \hline
+status & varchar(20) & NOT NULL, potential, current или former, по подразбиране potential & Етап на отношенията \\ \hline
+notes & text & NOT NULL, може да е празен & Бележки \\ \hline
+assigned\_to\_id & integer & Външен ключ към auth\_user, NULL & Служител, отговорен за клиента \\ \hline
+created\_at & datetime & NOT NULL, задава се при създаване & Дата на създаване \\ \hline
+updated\_at & datetime & NOT NULL, обновява се при запис & Дата на последна промяна \\ \hline
+\end{longtable}
+\end{tbl}
+
+\begin{tbl}
+\begin{longtable}{|L{3.0cm}|L{2.4cm}|L{3.9cm}|L{5.3cm}|}
+\caption{Речник на данните: таблица crm\_interaction}\label{tab:dict-interaction}\\
+\dicthead
+\endfirsthead
+\dicthead
+\endhead
+id & integer & Първичен ключ, автоматично нарастване & Идентификатор на взаимодействието \\ \hline
+client\_id & bigint & Външен ключ към crm\_client, NOT NULL & Клиент, с когото е контактът \\ \hline
+interaction\_type & varchar(20) & NOT NULL, call, meeting, email, order или other & Вид на контакта \\ \hline
+date & datetime & NOT NULL, по подразбиране текущият момент & Дата и час на контакта \\ \hline
+description & text & NOT NULL, задължително & Описание на контакта \\ \hline
+results & text & NOT NULL, може да е празен & Постигнат резултат \\ \hline
+next\_steps & text & NOT NULL, може да е празен & Договорени следващи стъпки \\ \hline
+created\_by\_id & integer & Външен ключ към auth\_user, NULL & Потребител, записал контакта \\ \hline
+created\_at & datetime & NOT NULL, задава се при създаване & Дата на записване \\ \hline
+\end{longtable}
+\end{tbl}
+
+\begin{tbl}
+\begin{longtable}{|L{3.0cm}|L{2.4cm}|L{3.9cm}|L{5.3cm}|}
+\caption{Речник на данните: таблица crm\_task}\label{tab:dict-task}\\
+\dicthead
+\endfirsthead
+\dicthead
+\endhead
+id & integer & Първичен ключ, автоматично нарастване & Идентификатор на задачата \\ \hline
+client\_id & bigint & Външен ключ към crm\_client, NOT NULL & Клиент, за когото е задачата \\ \hline
+title & varchar(200) & NOT NULL & Заглавие \\ \hline
+description & text & NOT NULL, може да е празно & Описание на действието \\ \hline
+due\_date & datetime & NOT NULL, задължително & Срок за изпълнение \\ \hline
+status & varchar(20) & NOT NULL, pending или completed, по подразбиране pending & Състояние на задачата \\ \hline
+completed\_at & datetime & NULL & Момент на приключване \\ \hline
+created\_by\_id & integer & Външен ключ към auth\_user, NULL & Потребител, създал задачата \\ \hline
+created\_at & datetime & NOT NULL, задава се при създаване & Дата на създаване \\ \hline
+\end{longtable}
+\end{tbl}
+
+\begin{tbl}
+\begin{longtable}{|L{3.0cm}|L{2.4cm}|L{3.9cm}|L{5.3cm}|}
+\caption{Речник на данните: използвани полета на таблица auth\_user}\label{tab:dict-user}\\
+\dicthead
+\endfirsthead
+\dicthead
+\endhead
+id & integer & Първичен ключ & Идентификатор на потребителя \\ \hline
+username & varchar(150) & NOT NULL, уникално & Потребителско име \\ \hline
+password & varchar(128) & NOT NULL & Хеш на паролата \\ \hline
+email & varchar(254) & NOT NULL & Електронна поща \\ \hline
+is\_staff & bool & NOT NULL & Достъп до административния интерфейс и избор на отговорник във формата \\ \hline
+is\_superuser & bool & NOT NULL & Пълни права \\ \hline
+\end{longtable}
+\end{tbl}
+
+Груповото членство се съхранява във вградените таблици на Django \texttt{auth\_group} и \texttt{auth\_user\_groups}, които не са част от приложението и затова не са описани подробно.
+
+\subsection{Клас диаграма}
+
+Класовете на домейна са показани на Фиг.~\ref{fig:classes}. Всеки модел на Django е клас, чиито атрибути съответстват на колоните на таблицата. Допустимите стойности на полетата за вид и статус са изброени типове, които Django дефинира като вложени класове \texttt{TextChoices}. Връзките от модела на данните се пренасят като асоциации с кратности, а методът \texttt{\_\_str\_\_} определя текстовото представяне на записа в списъците и в административния интерфейс.
+
+\fig{classes.pdf}{Клас диаграма на домейна}{fig:classes}
+
+Освен моделите приложението съдържа три класа форми, наследници на \texttt{ModelForm}: \texttt{ClientForm}, \texttt{InteractionForm} и \texttt{TaskForm}. Всяка форма е свързана с един модел и валидира данните според ограниченията на неговите полета.
+
+\subsection{Проектиране на достъпа}
+
+Достъпът е проектиран на две нива. На първото ниво изгледите на приложението изискват автентикиран потребител с разрешението за добавяне на клиенти. Справките изискват още разрешенията за преглед на клиенти и взаимодействия. На второто ниво се ограничава кои записи вижда потребителят. Служителят вижда само клиентите, на които е отговорник, а взаимодействията и задачите са видими чрез клиента. Членовете на групите Manager и Administrator и суперпотребителите виждат всички записи. Матрицата на достъпа е дадена в Табл.~\ref{tab:access}.
+
+\begin{tbl}
+\begin{longtable}{|L{6.2cm}|L{2.8cm}|L{2.8cm}|L{3.4cm}|}
+\caption{Матрица на достъпа}\label{tab:access}\\
+\hline \hdr{Функция} & \hdr{Служител} & \hdr{Мениджър} & \hdr{Администратор} \\ \hline
+\endfirsthead
+\hline \hdr{Функция} & \hdr{Служител} & \hdr{Мениджър} & \hdr{Администратор} \\ \hline
+\endhead
+Табло, клиенти, взаимодействия, задачи & Свои клиенти & Всички & Всички \\ \hline
+Справки & Свои данни & Всички & Всички \\ \hline
+Избор на отговорник във формата за клиент & Само ако е с атрибут is\_staff & Само ако е с атрибут is\_staff & Само ако е с атрибут is\_staff \\ \hline
+Административен интерфейс & Само с is\_staff и разрешения за модела & Само с is\_staff и разрешения за модела & Само с is\_staff и разрешения за модела \\ \hline
+\end{longtable}
+\end{tbl}
+
+\subsection{Маршрути и навигация}
+
+Адресите на приложението са групирани по ресурси. Всички промени на данни се извършват със заявка POST, а изтриването е двустъпково: първо се показва страница за потвърждение, после се изпраща формата. Маршрутите са описани в Табл.~\ref{tab:routes}.
+
+\begin{tbl}
+\begin{longtable}{|L{5.2cm}|L{3.8cm}|L{6.4cm}|}
+\caption{Маршрути на приложението}\label{tab:routes}\\
+\hline \hdr{Адрес} & \hdr{Име} & \hdr{Предназначение} \\ \hline
+\endfirsthead
+\hline \hdr{Адрес} & \hdr{Име} & \hdr{Предназначение} \\ \hline
+\endhead
+/ & dashboard & Табло \\ \hline
+/clients/ & client\_list & Списък, търсене и филтри \\ \hline
+/clients/add/ & client\_create & Нов клиент \\ \hline
+/clients/<pk>/ & client\_detail & Профил с история и задачи \\ \hline
+/clients/<pk>/edit/ & client\_edit & Редакция на клиент \\ \hline
+/clients/<pk>/delete/ & client\_delete & Потвърждение и изтриване \\ \hline
+/interactions/ & interaction\_list & Списък на взаимодействията \\ \hline
+/interactions/add/ & interaction\_create & Ново взаимодействие \\ \hline
+/interactions/<pk>/edit/ & interaction\_edit & Редакция \\ \hline
+/interactions/<pk>/delete/ & interaction\_delete & Потвърждение и изтриване \\ \hline
+/tasks/ & task\_list & Списък на задачите \\ \hline
+/tasks/add/ & task\_create & Нова задача \\ \hline
+/tasks/<pk>/complete/ & task\_complete & Приключване (POST) \\ \hline
+/tasks/<pk>/postpone/ & task\_postpone & Отлагане с един ден (POST) \\ \hline
+/reports/ & reports & Справки \\ \hline
+/accounts/login/ & login & Вход \\ \hline
+/accounts/logout/ & logout & Изход (POST) \\ \hline
+/admin/ & admin:index & Административен интерфейс \\ \hline
+\end{longtable}
+\end{tbl}
+
+\subsection{Проектиране на потребителския интерфейс}
+
+Интерфейсът има постоянно странично меню с раздели „Dashboard“, „Clients“, „Interactions“, „Tasks \& Reminders“, „Reports“ и „Administration“, както и поле с името на влезлия потребител и бутон за изход. Съдържанието е изградено от карти със закръглени ъгли и таблици. При ширина на екрана до 768 пиксела менюто се свива до икони, така че интерфейсът остава използваем и на малки екрани \cite{bootstrap}.
+
+Формата за клиент е организирана по секции, а задължителните ѝ полета са означени със звезда. Полетата за дата и час ползват календар от библиотеката flatpickr с 24-часов формат и стъпка пет минути. Успешните операции се потвърждават със съобщение в горната част на страницата. Опасните операции са оцветени в червено и изискват потвърждение. Езикът на интерфейса е английски, а документацията е на български език.
+
+\section{Реализация}
+
+\subsection{Структура на проекта}
+
+Проектът е организиран като Django проект \texttt{crm\_system} с едно приложение \texttt{crm}. Основните файлове и тяхното предназначение са дадени в Табл.~\ref{tab:files}. Пълният код е наличен в хранилището, а връзката към него е в Приложение Г.
+
+\begin{tbl}
+\begin{longtable}{|L{5.6cm}|L{9.8cm}|}
+\caption{Структура на проекта}\label{tab:files}\\
+\hline \hdr{Файл} & \hdr{Предназначение} \\ \hline
+\endfirsthead
+\hline \hdr{Файл} & \hdr{Предназначение} \\ \hline
+\endhead
+manage.py & Команден интерфейс на проекта \\ \hline
+crm\_system/settings.py & Настройки: приложения, междинни слоеве, база данни, шаблони, адреси за вход \\ \hline
+crm\_system/urls.py & Главни маршрути: административен интерфейс, автентикация, приложението \\ \hline
+crm/models.py & Модели Client, Interaction и Task \\ \hline
+crm/forms.py & Форми ClientForm, InteractionForm и TaskForm \\ \hline
+crm/views.py & Изгледи, помощни функции за достъпа и справките \\ \hline
+crm/urls.py & Маршрути на приложението \\ \hline
+crm/admin.py & Регистрация на моделите в административния интерфейс \\ \hline
+crm/migrations/0001\_initial.py & Начална миграция, която създава таблиците \\ \hline
+crm/tests.py & Автоматизирани тестове \\ \hline
+templates/base.html & Общ шаблон със странично меню \\ \hline
+templates/crm/ & Шаблони на страниците на приложението \\ \hline
+templates/registration/login.html & Страница за вход \\ \hline
+\end{longtable}
+\end{tbl}
+
+\subsection{Реализация на моделите}
+
+Моделите са описани в \texttt{crm/models.py}. На Лист~\ref{lst:client-model} е показано началото на модела \texttt{Client}. Допустимите стойности на типа и статуса са вложени класове \texttt{TextChoices}, които осигуряват както ограничение при валидиране, така и четим текст за интерфейса чрез методите \texttt{get\_client\_type\_display} и \texttt{get\_status\_display}.
+
+\listfile{python}{listings/client_model.py}{Начало на модела Client}\label{lst:client-model}
+
+Връзките между моделите се задават с външни ключове. На Лист~\ref{lst:relations} полето \texttt{client} на модела \texttt{Interaction} е със стратегия \texttt{CASCADE}, затова изтриването на клиент премахва историята му. Параметърът \texttt{related\_name} дава обратен достъп от клиента към записите му, например \texttt{client.interactions}. Подредбата по подразбиране е зададена във вложения клас \texttt{Meta}: клиентите са по име, а взаимодействията от най-новото към най-старото.
+
+\listfile{python}{listings/relations.py}{Връзка и подредба на модела Interaction}\label{lst:relations}
+
+Таблиците са създадени от миграцията \texttt{0001\_initial.py}, която Django генерира от моделите. Така схемата на базата данни и кодът не могат да се разминават.
+
+\subsection{Контрол на достъпа}
+
+Правилата за видимост на записите са събрани в няколко малки функции в началото на \texttt{crm/views.py} (Лист~\ref{lst:access}). Функцията \texttt{has\_role} проверява дали потребителят е суп... (37 KB left)
